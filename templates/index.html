@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير المهام الاحترافي</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <style>
+        /* تغيير لون النص الإرشادي (Placeholder) */
+.glass-input::placeholder {
+    color: rgba(255, 255, 255, 0.6) !important; /* لون أبيض شفاف قليلاً */
+    opacity: 1; /* مهم جداً لمتصفح فايرفوكس ليظهر اللون بوضوح */
+    font-size: 0.95rem; /* تصغير الخط قليلاً ليكون أنيقاً */
+}
+
+/* في حال أردت تغيير لون الـ placeholder عند التحديد (Focus) */
+.glass-input:focus::placeholder {
+    color: rgba(255, 255, 255, 0.3) !important; /* يجعله أكثر شفافية عند الكتابة */
+}
+
+
+        body {
+            background: linear-gradient(135deg, #141e30, #243b55);
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            color: white;
+            padding-bottom: 50px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .task-item {
+            margin-bottom: 15px;
+        }
+
+        .task-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(-5px);
+        }
+
+        .glass-input {
+            background: rgba(0, 0, 0, 0.25) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            color: white !important;
+            border-radius: 10px;
+            padding: 10px 15px;
+        }
+
+        .glass-input:focus {
+            box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25) !important;
+            border-color: #ffc107 !important;
+        }
+
+        .glass-input option {
+            background: #243b55;
+            color: white;
+        }
+
+        ::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .btn-action {
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            transition: all 0.2s;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-outline-success { color: #2ed573; border-color: rgba(46, 213, 115, 0.5); }
+        .btn-outline-success:hover, .btn-success { background: #2ed573; color: #fff; border-color: #2ed573; }
+        
+        .btn-outline-danger { color: #ff4757; border-color: rgba(255, 71, 87, 0.5); }
+        .btn-outline-danger:hover { background: #ff4757; color: #fff; border-color: #ff4757; }
+
+        .completed-task {
+            opacity: 0.5;
+            border-right-color: #747d8c !important;
+        }
+        .completed-task h5 { color: #a4b0be !important; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-white mb-2"><i class="fas fa-check-double text-warning me-2"></i>إنجاز</h1>
+        <p class="text-light opacity-75">نظم وقتك، ضاعف إنتاجيتك</p>
+        
+        <div class="progress-container mx-auto mt-4" style="max-width: 400px;">
+            <div class="d-flex justify-content-between text-white mb-2 fw-bold">
+                <span>نسبة الإنجاز</span>
+                <span id="progress-text">0%</span>
+            </div>
+            <div class="progress shadow-sm" style="height: 10px; border-radius: 20px; background: rgba(255,255,255,0.1);">
+                <div id="progress-bar" class="progress-bar bg-warning progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-4 col-md-6">
+            <div class="glass-card p-4 sticky-top" style="top: 20px;">
+                <h5 class="text-white mb-4 fw-bold"><i class="fas fa-plus-circle text-warning me-2"></i>مهمة جديدة</h5>
+                <form id="taskForm">
+                    <input type="text" id="content" class="form-control glass-input mb-3" placeholder="ما الذي تريد إنجازه؟" required>
+                    
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <select id="category" class="form-select glass-input">
+                                <option value="عمل">💼 عمل</option>
+                                <option value="شخصي">🏠 شخصي</option>
+                                <option value="برمجة">💻 برمجة</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select id="priority" class="form-select glass-input">
+                                <option value="عالية">🔥 عالية</option>
+                                <option value="متوسطة">⚡ متوسطة</option>
+                                <option value="منخفضة">☁️ منخفضة</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <input type="text" id="dueDate" class="form-control glass-input mb-4" placeholder="اختر الموعد (يوم/شهر/سنة)" required>
+                    <button type="submit" class="btn btn-warning w-100 fw-bold py-2 shadow">
+                        إضافة للمخطط
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7 col-md-12">
+            <div class="d-flex justify-content-start mb-4 gap-2 overflow-auto pb-2">
+                <button class="btn btn-sm btn-light fw-bold px-4 rounded-pill" onclick="filterTasks('all')">الكل</button>
+                <button class="btn btn-sm btn-outline-light fw-bold px-3 rounded-pill" onclick="filterTasks('pending')">قيد التنفيذ</button>
+                <button class="btn btn-sm btn-outline-success fw-bold px-3 rounded-pill" onclick="filterTasks('completed')">المكتملة</button>
+            </div>
+
+            <div id="tasksContainer" class="d-flex flex-column">
+                </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allTasks = [];
+
+    document.addEventListener("DOMContentLoaded", fetchTasks);
+
+    async function fetchTasks() {
+        try {
+            const response = await fetch('/api/tasks');
+            allTasks = await response.json();
+            renderTasks(allTasks);
+            updateProgress();
+        } catch (error) {
+            console.error("Error fetching tasks:", error);
+        }
+    }
+
+    document.getElementById('taskForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newTask = {
+            content: document.getElementById('content').value,
+            category: document.getElementById('category').value,
+            priority: document.getElementById('priority').value,
+            due_date: document.getElementById('dueDate').value
+        };
+
+        const response = await fetch('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newTask)
+        });
+
+        if (response.ok) {
+            document.getElementById('taskForm').reset();
+            fetchTasks();
+        }
+    });
+
+    async function toggleTask(id) {
+        await fetch(`/api/tasks/${id}`, { method: 'PUT' });
+        fetchTasks();
+    }
+
+    async function deleteTask(id) {
+        await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+        fetchTasks();
+    }
+
+    function renderTasks(tasksToRender) {
+        const container = document.getElementById('tasksContainer');
+        container.innerHTML = '';
+
+        tasksToRender.forEach(task => {
+            const isCompleted = task.status === 1;
+            const priorityColor = task.priority === 'عالية' ? '#ff4757' : task.priority === 'متوسطة' ? '#ffa502' : '#2ed573';
+            
+            const taskHTML = `
+                <div class="glass-card task-item p-3 d-flex align-items-center justify-content-between ${isCompleted ? 'completed-task' : ''}" style="border-right: 5px solid ${priorityColor};">
+                    <div class="d-flex align-items-center w-75">
+                        <div class="task-info">
+                            <h5 class="text-white mb-2 fw-bold ${isCompleted ? 'text-decoration-line-through text-muted' : ''}">${task.content}</h5>
+                            <div class="d-flex gap-2 text-light opacity-75" style="font-size: 0.85rem;">
+                                <span class="badge bg-dark text-light border border-secondary">${task.category}</span>
+                                <span><i class="far fa-clock me-1"></i>${task.due_date || 'بدون موعد'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button onclick="toggleTask(${task.id})" class="btn-action ${isCompleted ? 'btn-success' : 'btn-outline-success'}">
+                            <i class="fas ${isCompleted ? 'fa-undo' : 'fa-check'}"></i>
+                        </button>
+                        <button onclick="deleteTask(${task.id})" class="btn-action btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += taskHTML;
+        });
+    }
+
+    function updateProgress() {
+        if (allTasks.length === 0) {
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('progress-text').innerText = '0%';
+            return;
+        }
+        const completed = allTasks.filter(t => t.status === 1).length;
+        const percentage = Math.round((completed / allTasks.length) * 100);
+        document.getElementById('progress-bar').style.width = `${percentage}%`;
+        document.getElementById('progress-text').innerText = `${percentage}%`;
+    }
+
+    function filterTasks(status) {
+        let filtered = allTasks;
+        if (status === 'completed') filtered = allTasks.filter(t => t.status === 1);
+        if (status === 'pending') filtered = allTasks.filter(t => t.status === 0);
+        renderTasks(filtered);
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/ar.js"></script>
+
+<script>
+    // تفعيل التقويم على الحقل الخاص بنا
+    flatpickr("#dueDate", {
+        locale: "ar",               // تفعيل اللغة العربية
+        dateFormat: "Y-m-d",        // الصيغة التي سيتم حفظها في قاعدة البيانات
+        altInput: true,             // إنشاء حقل بديل للمستخدم
+        altFormat: "d / m / Y",     // الصيغة التي ستظهر للمستخدم (يوم / شهر / سنة)
+        altInputClass: "form-control glass-input mb-4", // الحفاظ على التصميم الزجاجي
+        disableMobile: "true"       // لمنع المتصفح في الجوال من التدخل
+    });
+</script>
+</body>
+</html>

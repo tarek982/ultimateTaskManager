@@ -1,0 +1,92 @@
+/* إعداد الخط العربي الأساسي */
+body {
+    background: linear-gradient(135deg, #141e30, #243b55);
+    min-height: 100vh;
+    font-family: 'Cairo', sans-serif; /* خط عربي فخم ومقروء */
+    color: white;
+}
+
+/* تأثير الزجاج (Glassmorphism) الاحترافي */
+.glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.task-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(-5px); /* حركة بسيطة لليمين عند التأشير في واجهة RTL */
+}
+
+/* تصميم الحقول والقوائم المنسدلة */
+.glass-input {
+    background: rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: white !important;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-family: 'Cairo', sans-serif;
+}
+
+.glass-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25) !important;
+    border-color: #ffc107 !important;
+}
+
+.glass-input option {
+    background: #243b55; /* لون خلفية القائمة المنسدلة */
+    color: white;
+}
+
+/* أيقونة التقويم للحقول الزمنية */
+::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+/* أزرار الإجراءات للمهام */
+.btn-action {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    transition: all 0.2s;
+}
+
+.btn-outline-success {
+    color: #2ed573;
+    border-color: rgba(46, 213, 115, 0.5);
+}
+.btn-outline-success:hover, .btn-success {
+    background: #2ed573;
+    color: #fff;
+    border-color: #2ed573;
+}
+
+.btn-outline-danger {
+    color: #ff4757;
+    border-color: rgba(255, 71, 87, 0.5);
+}
+.btn-outline-danger:hover {
+    background: #ff4757;
+    color: #fff;
+    border-color: #ff4757;
+}
+
+/* حالة المهمة المكتملة */
+.completed-task {
+    opacity: 0.5;
+    border-right-color: #747d8c !important; /* تغيير لون الشريط الجانبي */
+}
+
+.completed-task h5 {
+    color: #a4b0be !important;
+}
